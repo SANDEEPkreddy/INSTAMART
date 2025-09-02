@@ -1,0 +1,443 @@
+create database instamart;
+show tables;
+select count(*) from products;
+select 
+SELECT CURRENT_USER();
+ALTER USER  USER_NAME = 'SANDEEPKUMARREDDY' SET PASSWORD = 'SANDEEPk@0291999';
+
+use instamart;
+// AISLES
+
+-- 1. Count total rows
+SELECT COUNT(*) AS total_rows FROM AISLES;
+
+-- 2. Check nullable columns
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'PUBLIC' AND table_name = 'AISLES';
+
+-- 3. Find missing values count for each column
+SELECT 
+  COUNT(*) AS total_rows,
+  COUNT(*) - COUNT(aisle_id) AS aisle_id_nulls,
+  COUNT(*) - COUNT(aisle) AS aisle_nulls
+FROM AISLES;
+
+-- 4. Find duplicate rows
+SELECT aisle_id, aisle, COUNT(*) AS duplicate_count
+FROM AISLES
+GROUP BY aisle_id, aisle
+HAVING COUNT(*) > 1;
+
+-- 5. Ensure unique aisle_id
+SELECT aisle_id, COUNT(*) 
+FROM AISLES
+GROUP BY aisle_id
+HAVING COUNT(*) > 1;
+
+-- 6. Count NULL aisle names
+SELECT COUNT(*) AS null_aisle_names
+FROM AISLES
+WHERE aisle IS NULL;
+
+-- 7. Distribution of aisle names length
+SELECT LENGTH(aisle) AS aisle_length, COUNT(*) AS count
+FROM AISLES
+GROUP BY LENGTH(aisle)
+ORDER BY aisle_length;
+
+-- 8. Total distinct aisles
+SELECT COUNT(DISTINCT aisle) AS distinct_aisles FROM AISLES;
+
+
+// DEPARTMENTS
+-- 1. Count total rows
+SELECT COUNT(*) AS total_rows FROM DEPARTMENTS;
+
+-- 2. Check nullable columns
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'PUBLIC' AND table_name = 'DEPARTMENTS';
+
+-- 3. Missing values per column
+SELECT 
+  COUNT(*) AS total_rows,
+  COUNT(*) - COUNT(department_id) AS department_id_nulls,
+  COUNT(*) - COUNT(department) AS department_nulls
+FROM DEPARTMENTS;
+
+-- 4. Find duplicate rows
+SELECT department_id, department, COUNT(*) AS duplicate_count
+FROM DEPARTMENTS
+GROUP BY department_id, department
+HAVING COUNT(*) > 1;
+
+-- 5. Ensure unique department_id
+SELECT department_id, COUNT(*) 
+FROM DEPARTMENTS
+GROUP BY department_id
+HAVING COUNT(*) > 1;
+
+-- 6. NULL department names
+SELECT COUNT(*) AS null_department_names
+FROM DEPARTMENTS
+WHERE department IS NULL;
+
+-- 7. Distribution of department name length
+SELECT LENGTH(department) AS dept_length, COUNT(*) AS count
+FROM DEPARTMENTS
+GROUP BY LENGTH(department)
+ORDER BY dept_length;
+
+-- 8. Total distinct department names
+SELECT COUNT(DISTINCT department) AS distinct_departments FROM DEPARTMENTS;
+
+\
+
+
+//ORDERS
+
+
+-- 1. Count total rows
+SELECT COUNT(*) AS total_rows FROM ORDERS;
+
+-- 2. Check nullable columns
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'PUBLIC' AND table_name = 'ORDERS';
+
+-- 3. Missing values per column
+SELECT 
+  COUNT(*) AS total_rows,
+  COUNT(*) - COUNT(order_id) AS order_id_nulls,
+  COUNT(*) - COUNT(user_id) AS user_id_nulls,
+  COUNT(*) - COUNT(eval_set) AS eval_set_nulls,
+  COUNT(*) - COUNT(order_number) AS order_number_nulls,
+  COUNT(*) - COUNT(order_dow) AS order_dow_nulls,
+  COUNT(*) - COUNT(order_hour_of_day) AS order_hour_of_day_nulls,
+  COUNT(*) - COUNT(days_since_prior_order) AS days_since_prior_order_nulls
+FROM ORDERS;
+
+-- 4. Duplicate rows
+SELECT order_id, user_id, COUNT(*) AS duplicate_count
+FROM ORDERS
+GROUP BY order_id, user_id
+HAVING COUNT(*) > 1;
+
+-- 5. Ensure unique order_id
+SELECT order_id, COUNT(*) 
+FROM ORDERS
+GROUP BY order_id
+HAVING COUNT(*) > 1;
+
+-- 6. Count NULL eval_set
+SELECT COUNT(*) AS null_eval_set
+FROM ORDERS
+WHERE eval_set IS NULL;
+
+-- 7. Distribution of order_hour_of_day
+SELECT order_hour_of_day, COUNT(*) AS orders_count
+FROM ORDERS
+GROUP BY order_hour_of_day
+ORDER BY order_hour_of_day;
+
+-- 8. Distribution of order_dow
+SELECT order_dow, COUNT(*) AS orders_count
+FROM ORDERS
+GROUP BY order_dow
+ORDER BY order_dow;
+
+// PRODUCTS
+
+-- 1. Count total rows
+SELECT COUNT(*) AS total_rows FROM PRODUCTS;
+
+-- 2. Check nullable columns
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'PUBLIC' AND table_name = 'PRODUCTS';
+
+-- 3. Missing values per column
+SELECT 
+  COUNT(*) AS total_rows,
+  COUNT(*) - COUNT(product_id) AS product_id_nulls,
+  COUNT(*) - COUNT(product_name) AS product_name_nulls,
+  COUNT(*) - COUNT(aisle_id) AS aisle_id_nulls,
+  COUNT(*) - COUNT(department_id) AS department_id_nulls
+FROM PRODUCTS;
+
+-- 4. Duplicate rows
+SELECT product_id, product_name, aisle_id, department_id, COUNT(*) AS duplicate_count
+FROM PRODUCTS
+GROUP BY product_id, product_name, aisle_id, department_id
+HAVING COUNT(*) > 1;
+
+-- 5. Validate department_id references
+SELECT COUNT(*) AS invalid_department_refs
+FROM PRODUCTS p
+LEFT JOIN DEPARTMENTS d ON p.department_id = d.department_id
+WHERE d.department_id IS NULL;
+
+-- 6. Validate aisle_id references
+SELECT COUNT(*) AS invalid_aisle_refs
+FROM PRODUCTS p
+LEFT JOIN AISLES a ON p.aisle_id = a.aisle_id
+WHERE a.aisle_id IS NULL;
+
+-- 7. Count NULL product names
+SELECT COUNT(*) AS null_product_names
+FROM PRODUCTS
+WHERE product_name IS NULL;
+
+-- 8. Distribution of product name length
+SELECT LENGTH(product_name) AS name_length, COUNT(*) AS count
+FROM PRODUCTS
+GROUP BY LENGTH(product_name)
+ORDER BY name_length;
+
+
+// ORDER_PRODUCTS__TRAIN
+
+-- 1. Count total rows
+SELECT COUNT(*) AS total_rows FROM ORDER_PRODUCTS__TRAIN;
+
+-- 2. Check nullable columns
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'PUBLIC' AND table_name = 'ORDER_PRODUCTS__TRAIN';
+
+-- 3. Missing values per column
+SELECT 
+  COUNT(*) AS total_rows,
+  COUNT(*) - COUNT(order_id) AS order_id_nulls,
+  COUNT(*) - COUNT(product_id) AS product_id_nulls,
+  COUNT(*) - COUNT(add_to_cart_order) AS add_to_cart_order_nulls,
+  COUNT(*) - COUNT(reordered) AS reordered_nulls
+FROM ORDER_PRODUCTS__TRAIN;
+
+-- 4. Duplicate rows
+SELECT order_id, product_id, COUNT(*) AS duplicate_count
+FROM ORDER_PRODUCTS__TRAIN
+GROUP BY order_id, product_id
+HAVING COUNT(*) > 1;
+
+-- 5. Validate order_id existence in ORDERS
+SELECT COUNT(*) AS invalid_order_refs
+FROM ORDER_PRODUCTS__TRAIN opt
+LEFT JOIN ORDERS o ON opt.order_id = o.order_id
+WHERE o.order_id IS NULL;
+
+-- 6. Validate product_id existence in PRODUCTS
+SELECT COUNT(*) AS invalid_product_refs
+FROM ORDER_PRODUCTS__TRAIN opt
+LEFT JOIN PRODUCTS p ON opt.product_id = p.product_id
+WHERE p.product_id IS NULL;
+
+-- 7. Distribution of add_to_cart_order
+SELECT add_to_cart_order, COUNT(*) AS count
+FROM ORDER_PRODUCTS__TRAIN
+GROUP BY add_to_cart_order
+ORDER BY add_to_cart_order;
+
+-- 8. Reordered counts
+SELECT reordered, COUNT(*) AS count
+FROM ORDER_PRODUCTS__TRAIN
+GROUP BY reordered;
+
+
+//ORDERS_PRODUCTS_PRIOR
+
+-- 1. Count total rows
+SELECT COUNT(*) AS total_rows FROM ORDERS_PRODUCTS_PRIOR;
+
+-- 2. Check nullable columns
+SELECT column_name, data_type, is_nullable
+FROM information_schema.columns
+WHERE table_schema = 'PUBLIC' AND table_name = 'ORDERS_PRODUCTS_PRIOR';
+
+-- 3. Missing values per column
+SELECT 
+  COUNT(*) AS total_rows,
+  COUNT(*) - COUNT(order_id) AS order_id_nulls,
+  COUNT(*) - COUNT(product_id) AS product_id_nulls,
+  COUNT(*) - COUNT(add_to_cart_order) AS add_to_cart_order_nulls,
+  COUNT(*) - COUNT(reordered) AS reordered_nulls
+FROM ORDERS_PRODUCTS_PRIOR;
+
+-- 4. Duplicate rows
+SELECT order_id, product_id, COUNT(*) AS duplicate_count
+FROM ORDERS_PRODUCTS_PRIOR
+GROUP BY order_id, product_id
+HAVING COUNT(*) > 1;
+
+-- 5. Validate order_id existence in ORDERS
+SELECT COUNT(*) AS invalid_order_refs
+FROM ORDERS_PRODUCTS_PRIOR opp
+LEFT JOIN ORDERS o ON opp.order_id = o.order_id
+WHERE o.order_id IS NULL;
+
+-- 6. Validate product_id existence in PRODUCTS
+SELECT COUNT(*) AS invalid_product_refs
+FROM ORDERS_PRODUCTS_PRIOR opp
+LEFT JOIN PRODUCTS p ON opp.product_id = p.product_id
+WHERE p.product_id IS NULL;
+
+-- 7. Distribution of add_to_cart_order
+SELECT add_to_cart_order, COUNT(*) AS count
+FROM ORDERS_PRODUCTS_PRIOR
+GROUP BY add_to_cart_order
+ORDER BY add_to_cart_order;
+
+-- 8. Count reordered = 1 vs 0
+SELECT reordered, COUNT(*) AS count
+FROM ORDERS_PRODUCTS_PRIOR
+GROUP BY reordered;
+
+// Business Insights Queries
+
+-- 9. Peak order hours
+SELECT order_hour_of_day, COUNT(*) AS order_count
+FROM ORDERS
+GROUP BY order_hour_of_day
+ORDER BY order_count DESC;
+
+-- 10. Peak order days (day of week 0 = Sunday)
+SELECT order_dow, COUNT(*) AS order_count
+FROM ORDERS
+GROUP BY order_dow
+ORDER BY order_count DESC;
+
+-- 11. Top 10 most ordered products
+SELECT p.product_name, COUNT(*) AS total_orders
+FROM ORDERS_PRODUCTS_PRIOR op
+JOIN PRODUCTS p ON op.product_id = p.product_id
+GROUP BY p.product_name
+ORDER BY total_orders DESC
+LIMIT 10;
+
+-- 12. Top 10 aisles by number of products
+SELECT a.aisle, COUNT(p.product_id) AS product_count
+FROM PRODUCTS p
+JOIN AISLES a ON p.aisle_id = a.aisle_id
+GROUP BY a.aisle
+ORDER BY product_count DESC
+LIMIT 10;
+
+-- 13. Top 10 departments by orders
+SELECT d.department, COUNT(op.product_id) AS order_count
+FROM ORDERS_PRODUCTS_PRIOR op
+JOIN PRODUCTS p ON op.product_id = p.product_id
+JOIN DEPARTMENTS d ON p.department_id = d.department_id
+GROUP BY d.department
+ORDER BY order_count DESC
+LIMIT 10;
+
+-- 14. Average days between orders per user
+SELECT user_id, AVG(days_since_prior_order) AS avg_days
+FROM ORDERS
+WHERE days_since_prior_order IS NOT NULL
+GROUP BY user_id
+ORDER BY avg_days;
+
+-- 15. Identify loyal customers (most number of orders)
+SELECT user_id, COUNT(order_id) AS total_orders
+FROM ORDERS
+GROUP BY user_id
+ORDER BY total_orders DESC
+LIMIT 10;
+
+-- 16. Product reorder ratio
+SELECT product_id, 
+       SUM(CASE WHEN reordered = 1 THEN 1 ELSE 0 END) / COUNT(*) AS reorder_ratio
+FROM ORDERS_PRODUCTS_PRIOR
+GROUP BY product_id
+ORDER BY reorder_ratio DESC
+LIMIT 10;
+
+-- 17. Most reordered products
+SELECT p.product_name, SUM(CASE WHEN reordered = 1 THEN 1 ELSE 0 END) AS total_reorders
+FROM ORDERS_PRODUCTS_PRIOR op
+JOIN PRODUCTS p ON op.product_id = p.product_id
+GROUP BY p.product_name
+ORDER BY total_reorders DESC
+LIMIT 10;
+
+-- 18. Average basket size (products per order)
+SELECT AVG(product_count) AS avg_basket_size
+FROM (
+  SELECT order_id, COUNT(*) AS product_count
+  FROM ORDERS_PRODUCTS_PRIOR
+  GROUP BY order_id);
+
+/// Advanced Analytics Queries
+
+-- 19. Frequently bought together (product pairs)
+SELECT p1.product_name AS product_1,
+       p2.product_name AS product_2,
+       COUNT(*) AS times_bought_together
+FROM ORDERS_PRODUCTS_PRIOR op1
+JOIN ORDERS_PRODUCTS_PRIOR op2
+  ON op1.order_id = op2.order_id
+ AND op1.product_id < op2.product_id
+JOIN PRODUCTS p1 ON op1.product_id = p1.product_id
+JOIN PRODUCTS p2 ON op2.product_id = p2.product_id
+GROUP BY p1.product_name, p2.product_name
+ORDER BY times_bought_together DESC
+LIMIT 10;
+
+-- 20. Customer reorder percentage
+SELECT user_id,
+       SUM(CASE WHEN reordered = 1 THEN 1 ELSE 0 END) * 100.0 / COUNT(*) AS reorder_percentage
+FROM ORDERS_PRODUCTS_PRIOR op
+JOIN ORDERS o ON op.order_id = o.order_id
+GROUP BY user_id
+ORDER BY reorder_percentage DESC;
+
+-- 21. Which products are reordered on the 1st order itself
+SELECT p.product_name, COUNT(*) AS total_first_order_reorders
+FROM ORDERS o
+JOIN ORDERS_PRODUCTS_PRIOR op ON o.order_id = op.order_id
+JOIN PRODUCTS p ON op.product_id = p.product_id
+WHERE o.order_number = 1 AND op.reordered = 1
+GROUP BY p.product_name
+ORDER BY total_first_order_reorders DESC;
+
+-- 22. Products that are usually ordered late night (after 10 PM)
+SELECT p.product_name, COUNT(*) AS total_orders
+FROM ORDERS o
+JOIN ORDERS_PRODUCTS_PRIOR op ON o.order_id = op.order_id
+JOIN PRODUCTS p ON op.product_id = p.product_id
+WHERE o.order_hour_of_day >= 22
+GROUP BY p.product_name
+ORDER BY total_orders DESC
+LIMIT 10;
+
+-- 23. Which department is most popular during weekends
+SELECT d.department, COUNT(*) AS weekend_orders
+FROM ORDERS o
+JOIN ORDERS_PRODUCTS_PRIOR op ON o.order_id = op.order_id
+JOIN PRODUCTS p ON op.product_id = p.product_id
+JOIN DEPARTMENTS d ON p.department_id = d.department_id
+WHERE o.order_dow IN (0,6)
+GROUP BY d.department
+ORDER BY weekend_orders DESC;
+
+-- 24. Average number of products per order by day of week
+SELECT order_dow, AVG(product_count) AS avg_products
+FROM (
+  SELECT o.order_id, o.order_dow, COUNT(op.product_id) AS product_count
+  FROM ORDERS o
+  JOIN ORDERS_PRODUCTS_PRIOR op ON o.order_id = op.order_id
+  GROUP BY o.order_id, o.order_dow
+)
+GROUP BY order_dow
+ORDER BY order_dow;
+
+-- 25. Find top 5 users with the highest reorder rate
+SELECT user_id,
+       SUM(CASE WHEN reordered = 1 THEN 1 ELSE 0 END) * 1.0 / COUNT(*) AS reorder_ratio
+FROM ORDERS_PRODUCTS_PRIOR op
+JOIN ORDERS o ON op.order_id = o.order_id
+GROUP BY user_id
+ORDER BY reorder_ratio DESC
+LIMIT 5;
